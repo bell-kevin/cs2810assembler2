@@ -1,0 +1,4 @@
+﻿  Assembling CS2810-Assembler-Template.asm...
+CS2810-Assembler-Template.asm(7): error A2005: symbol redefinition : FILETIME
+CS2810-Assembler-Template.asm(40): error A2001: immediate operand not allowed
+C:\Program Files (x86)\Microsoft Visual Studio\2019\Professional\MSBuild\Microsoft\VC\v160\BuildCustomizations\masm.targets(70,5): error MSB3721: The command "ml.exe /c /nologo /Sg /Zi /Fo"Debug\CS2810-Assembler-Template.obj" /Fl"Project.lst" /I "c:\Irvine" /W3 /errorReport:prompt  /Ta"CS2810-Assembler-Template.asm"" exited with code 1.
