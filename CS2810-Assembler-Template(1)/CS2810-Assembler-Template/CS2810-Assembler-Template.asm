@@ -11,6 +11,7 @@ assignment    db "Assembler Assignment #2", 0
 studentName   db "Kevin Bell", 0
 prompt        db "Enter FAT16 file time in hex format: ", 0
 displayTime   dw 0, 0 ; Reserve space for decoded time
+errorMsg      db "Error: Invalid time entered!", 0
 
 .code
 main PROC
@@ -57,6 +58,8 @@ main PROC
     mov cx, ax      ; Copy time to CX
     and cx, 0F800h  ; Mask out hours
     shr cx, 11      ; Shift hours to lower bits
+    cmp cx, 24      ; Compare with 24
+    jae error       ; If hours >= 24, jump to error
     mov dh, 12      ; Row number
     mov dl, 20      ; Column number
     call Gotoxy
@@ -68,8 +71,10 @@ main PROC
     mov cx, ax      ; Copy time to CX
     and cx, 07E0h   ; Mask out minutes
     shr cx, 5       ; Shift minutes to lower bits
-    mov dh, 13      ; Row number
-    mov dl, 20      ; Column number
+    cmp cx, 60      ; Compare with 60
+    jae error       ; If minutes >= 60, jump to error
+    mov dh, 12      ; Row number
+    mov dl, 23      ; Column number
     call Gotoxy
     mov ax, cx      ; Move minutes to AX
     call WriteDec   ; Display minutes
@@ -77,12 +82,25 @@ main PROC
     ; Extract and display seconds
     mov ax, word ptr [displayTime]  ; Load original entered time
     and ax, 1Fh     ; Mask out seconds
-    mov dh, 14      ; Row number
-    mov dl, 20      ; Column number
+    shl ax, 1       ; Multiply by 2 to get actual seconds
+    cmp ax, 60      ; Compare with 60
+    jae error       ; If seconds >= 60, jump to error
+    mov dh, 12      ; Row number
+    mov dl, 26      ; Column number
     call Gotoxy
     call WriteDec   ; Display seconds
 
     exit
+
+error:
+    ; Display error message
+    mov dh, 13      ; Row number
+    mov dl, 20      ; Column number
+    call Gotoxy
+    mov edx, OFFSET errorMsg
+    call WriteString
+    exit
+
 main ENDP
 
 END main
