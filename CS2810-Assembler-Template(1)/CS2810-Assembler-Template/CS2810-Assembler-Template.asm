@@ -1,6 +1,6 @@
 TITLE CS2810 Assembler Template
 ; Student Name: Kevin Bell
-; Assignment Due Date:
+; Assignment Due Date: 31 March 2024
 
 INCLUDE Irvine32.inc
 
@@ -51,15 +51,36 @@ main PROC
     mov word ptr [displayTime], ax  ; Store entered time
 
     ; Decode and display the time
-    ; (Insert decoding logic here using ROR, SHR, SHL, DIV, ADD, and AND)
+    mov ax, word ptr [displayTime]  ; Load entered time
 
-    ; Example: Display hours (assuming hours are in bits 15-11 of AX)
+    ; Extract and display hours
+    mov cx, ax      ; Copy time to CX
+    and cx, 0F800h  ; Mask out hours
+    shr cx, 11      ; Shift hours to lower bits
     mov dh, 12      ; Row number
     mov dl, 20      ; Column number
     call Gotoxy
-    and ax, 0F800h  ; Mask out hours
-    shr ax, 11      ; Shift hours to lower bits
+    mov ax, cx      ; Move hours to AX
     call WriteDec   ; Display hours
+
+    ; Extract and display minutes
+    mov ax, word ptr [displayTime]  ; Load original entered time
+    mov cx, ax      ; Copy time to CX
+    and cx, 07E0h   ; Mask out minutes
+    shr cx, 5       ; Shift minutes to lower bits
+    mov dh, 13      ; Row number
+    mov dl, 20      ; Column number
+    call Gotoxy
+    mov ax, cx      ; Move minutes to AX
+    call WriteDec   ; Display minutes
+
+    ; Extract and display seconds
+    mov ax, word ptr [displayTime]  ; Load original entered time
+    and ax, 1Fh     ; Mask out seconds
+    mov dh, 14      ; Row number
+    mov dl, 20      ; Column number
+    call Gotoxy
+    call WriteDec   ; Display seconds
 
     exit
 main ENDP
