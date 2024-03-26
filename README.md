@@ -76,7 +76,7 @@ AND AX,F800h
 
 The command window is typically 80 columns (characters) wide and 25 rows (lines) deep.
 
-
+![p](https://github.com/bell-kevin/cs2810assembler2/blob/main/Capture.PNG)
 
 == We're Using GitHub Under Protest ==
 
