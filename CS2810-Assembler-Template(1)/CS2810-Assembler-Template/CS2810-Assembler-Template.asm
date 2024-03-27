@@ -1,98 +1,105 @@
-INCLUDE Irvine32.inc
+TITLE CS2810 Assembler Template
+; Student Name: Kevin Bell
+; Assignment Due Date: 31 March 2024
 
+INCLUDE Irvine32.inc
 .data
-semester      db "CS2810 Fall Semester 2024", 0
-assignment    db "Assembler Assignment #2", 0
-studentName   db "Kevin Bell", 0
-prompt        db "Enter FAT16 file time in hex format: ", 0
-displayTime   dw 0, 0
-errorMsg      db "Error: Invalid time entered!", 0
+;--------- Enter Data Here
+vSemester byte "Spring Semester 2024",0
+vAssignment byte "Assembler Assignment #2",0
+vName byte "Kevin Bell",0 ; Change this to your name
+vPrompt byte "Enter FAT16 file time in hex format: ",0
+vTimeField byte "--:--:--",0
 
 .code
-WriteColon PROC
-    mov al, ':'  ; ASCII value for colon
-    call WriteChar
-    ret
-WriteColon ENDP
-
 main PROC
-    call Clrscr
+;--------- Enter Code Below Here
+call ClrScr
 
-    mov dh, 7
-    mov dl, 20
-    call Gotoxy
-    mov edx, OFFSET semester
-    call WriteString
+;-- Displays Semester to console
+mov dh, 7
+mov dl, 20
+call gotoxy
+mov edx, offset vSemester
+call WriteString
 
-    mov dh, 8
-    mov dl, 20
-    call Gotoxy
-    mov edx, OFFSET assignment
-    call WriteString
+;-- Displays Assignment to console
+mov dh, 8
+mov dl, 20
+call gotoxy
+mov edx, offset vAssignment
+call WriteString
 
-    mov dh, 9
-    mov dl, 20
-    call Gotoxy
-    mov edx, OFFSET studentName
-    call WriteString
+;-- Displays Name to console
+mov dh, 9
+mov dl, 20
+call gotoxy
+mov edx, offset vName
+call WriteString
 
-    mov dh, 11
-    mov dl, 20
-    call Gotoxy
-    mov edx, OFFSET prompt
-    call WriteString
+;-- Displays prompt to console
+mov dh, 11
+mov dl, 20
+call gotoxy
+mov edx, offset vPrompt
+call WriteString
 
-    call ReadHex
-    xchg ah, al  ; Swap AH and AL to reverse the byte order
-    mov word ptr [displayTime], ax
+;-- Reads prompt
+call ReadHex
 
-    mov ax, word ptr [displayTime]
+;-- Little Endian Translation
+ROR ax, 8
 
-    mov cx, ax
-    and cx, 0F800h
-    shr cx, 11
-    cmp cx, 24
-    jae error
-    mov dh, 12
-    mov dl, 20
-    call Gotoxy
-    mov ax, cx
-    call WriteDec
-    call WriteColon
+;-- Stores data in 'ecx'
+mov ecx, eax
 
-    mov ax, word ptr [displayTime]
-    mov cx, ax
-    and cx, 07E0h
-    shr cx, 5
-    cmp cx, 60
-    jae error
-    mov dh, 12
-    mov dl, 23
-    call Gotoxy
-    mov ax, cx
-    call WriteDec
-    call WriteColon
+;-- Translates hour
+AND ax, 1111100000000000b
+SHR ax, 11
+MOV bh, 10
+DIV bh
+ADD ax, 3030h
 
-    mov ax, word ptr [displayTime]
-    and ax, 1Fh
-    shl ax, 1
-    cmp ax, 60
-    jae error
-    mov dh, 12
-    mov dl, 26
-    call Gotoxy
-    call WriteDec
+;-- Writes hour to 'vTimeField'
+mov word ptr [vTimeField+0], ax
 
-    exit
+;-- Restores 'eax' back to Little Endian Translation
+mov eax, ecx
 
-error:
-    mov dh, 13
-    mov dl, 20
-    call Gotoxy
-    mov edx, OFFSET errorMsg
-    call WriteString
-    exit
+;-- Translates minute
+AND ax, 0000011111100000b ; Mask out hours
+SHR ax, 5
+MOV bh, 10
+DIV bh
+ADD ax, 3030h
 
+;-- Writes minute to 'vTimeField'
+mov word ptr [vTimeField+3], ax
+
+;-- Restores 'eax' back to Little Endian Translation
+mov eax, ecx
+
+;-- Translates second
+AND ax, 0000000000011111b ; Mask out minutes
+SHL ax, 1 ; Multiply seconds by 2
+MOV bh, 10
+DIV bh
+ADD ax, 3030h
+
+;-- Writes second to 'vTimeField'
+mov word ptr [vTimeField+6], ax
+
+;-- Displays 'vTimeField' to console
+mov dh, 12
+mov dl, 20
+call gotoxy
+mov edx, offset vTimeField
+call WriteString
+
+xor ecx, ecx
+call ReadChar
+
+exit
 main ENDP
 
 END main
