@@ -7,7 +7,7 @@ INCLUDE Irvine32.inc
 ;--------- Enter Data Here
 vSemester byte "Spring Semester 2024",0
 vAssignment byte "Assembler Assignment #2",0
-vName byte "Kevin Bell",0 ; Change this to your name
+vName byte "Kevin Bell",0
 vPrompt byte "Enter FAT16 file time in hex format: ",0
 vTimeField byte "--:--:--",0
 
